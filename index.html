@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Helene Weber — Entscheidungsspiel 1933–1945</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      background: #f4f4f0;
+      color: #222;
+      line-height: 1.6;
+    }
+    header {
+      background: #003366;
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: .5rem 0 0; font-size: 1rem; opacity: 0.9; }
+    main { max-width: 900px; margin: 2rem auto; padding: 1rem; }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .scene-title { font-size: 1.2rem; margin-top: 0; }
+    .scene-content { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .scene-text { flex: 2; }
+    .scene-media { flex: 1; text-align: center; }
+    .scene-media img { max-width: 100%; border-radius: 8px; }
+    .quote {
+      font-style: italic;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      color: #444;
+    }
+    .choices { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+    .choice {
+      padding: 1rem;
+      border-radius: 8px;
+      border: 2px solid #003366;
+      background: #e6f0ff;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .choice:hover { background: #cce0ff; }
+    .log {
+      font-size: 0.9rem;
+      color: #555;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-left: 1rem;
+    }
+    .result {
+      background: #e9f7ef;
+      border-left: 5px solid #2e7d32;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.8rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-primary { background: #003366; color: white; }
+    .btn-secondary { background: #ddd; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Helene Weber — Entscheidungsspiel (1933–1945)</h1>
+    <p>Triff Entscheidungen und erlebe die Dilemmata jener Zeit.</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2 class="scene-title" id="sceneTitle">Intro — Deutschland 1933</h2>
+      <div class="scene-content">
+        <div class="scene-text" id="sceneText">
+          Deutschland 1933: Die Nationalsozialisten übernehmen die Macht. Du bist Helene Weber, Politikerin der Zentrumspartei. Deine Entscheidungen sind riskant und lebensgefährlich.
+        </div>
+        <div class="scene-media">
+          <img id="sceneImage" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Bundesarchiv_Bild_183-S03293%2C_Helene_Weber.jpg/330px-Bundesarchiv_Bild_183-S03293%2C_Helene_Weber.jpg" alt="Helene Weber">
+          <div class="quote" id="sceneQuote">„Mut ist oft leise — er zeigt sich im Helfen, nicht nur im Aufbegehren.“</div>
+        </div>
+      </div>
+      <div class="choices" id="choices"></div>
+      <button id="nextBtn" class="btn-primary" style="display:none">Weiter</button>
+      <button id="resetBtn" class="btn-secondary">Neu starten</button>
+    </div>
+
+    <div class="card">
+      <h3>Deine Spielchronik</h3>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div id="resultBox" class="result" style="display:none;">
+      <h3>Dein Weg & historische Einordnung</h3>
+      <div id="resultText"></div>
+    </div>
+  </main>
+
+  <script>
+    const scenes = [
+      {
+        title:'1933 — Entlassung aus dem Staatsdienst',
+        text:'Du verlierst deinen Posten und stehst im Fokus der neuen Machthaber. Wie reagierst du?',
+        image:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Bundesarchiv_Bild_183-S03293%2C_Helene_Weber.jpg/330px-Bundesarchiv_Bild_183-S03293%2C_Helene_Weber.jpg',
+        quote:'„Wir Frauen wollen nicht nur dulden, wir wollen gestalten.“',
+        choices:[
+          {label:'Öffentlich protestieren', result:'Du wirst überwacht und verlierst Handlungsspielräume.', effect:{help:0, risk:3}},
+          {label:'Dich ins Private zurückziehen, Kontakte halten', result:'Du bleibst im Hintergrund, kannst aber Netzwerke pflegen.', effect:{help:2, risk:1}}
+        ]
+      },
+      {
+        title:'1935 — Anfragen zur Hilfe',
+        text:'Katholische Freunde bitten dich, Geflüchteten zu helfen. Was tust du?',
+        image:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Bundesarchiv_Bild_183-S03294%2C_Helene_Weber.jpg/330px-Bundesarchiv_Bild_183-S03294%2C_Helene_Weber.jpg',
+        quote:'„Gerechtigkeit darf nicht im Schweigen verloren gehen.“',
+        choices:[
+          {label:'Direkt mithelfen', result:'Du hilfst konkret, gehst aber großes Risiko ein.', effect:{help:3, risk:3}},
+          {label:'Ablehnen, Familie schützen', result:'Du schützt deine Familie, hilfst aber weniger.', effect:{help:0, risk:0}}
+        ]
+      },
+      {
+        title:'1942 — Öffentlicher Frieden oder leiser Widerstand?',
+        text:'Öffentliches Auftreten ist extrem gefährlich. Was wählst du?',
+        image:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Helene_Weber_1953.jpg/330px-Helene_Weber_1953.jpg',
+        quote:'„Das Gewissen bleibt stärker als die Furcht.“',
+        choices:[
+          {label:'Öffentlich Stellung beziehen', result:'Du wirst sofort Ziel der Gestapo.', effect:{help:1, risk:4}},
+          {label:'Im Stillen helfen', result:'Du unterstützt im Verborgenen und rettest Leben.', effect:{help:3, risk:2}}
+        ]
+      }
+    ];
+
+    let state = {sceneIndex:0, history:[], scores:{help:0,risk:0}};
+    const sceneTitle=document.getElementById('sceneTitle');
+    const sceneText=document.getElementById('sceneText');
+    const sceneImage=document.getElementById('sceneImage');
+    const sceneQuote=document.getElementById('sceneQuote');
+    const choicesBox=document.getElementById('choices');
+    const nextBtn=document.getElementById('nextBtn');
+    const resetBtn=document.getElementById('resetBtn');
+    const log=document.getElementById('log');
+    const resultBox=document.getElementById('resultBox');
+    const resultText=document.getElementById('resultText');
+
+    function renderScene(index){
+      const s=scenes[index];
+      sceneTitle.textContent=s.title;
+      sceneText.textContent=s.text;
+      sceneImage.src=s.image;
+      sceneQuote.textContent=s.quote;
+      choicesBox.innerHTML='';
+      nextBtn.style.display='none';
+      s.choices.forEach(ch=>{
+        const btn=document.createElement('div');
+        btn.className='choice';
+        btn.textContent=ch.label;
+        btn.onclick=()=>selectChoice(s,ch);
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    function selectChoice(scene,choice){
+      state.history.push({scene:scene.title, choice:choice.label, result:choice.result});
+      state.scores.help+=choice.effect.help;
+      state.scores.risk+=choice.effect.risk;
+      const entry=document.createElement('p');
+      entry.innerHTML=`<strong>${scene.title}:</strong> ${choice.label}<br><em>${choice.result}</em>`;
+      log.appendChild(entry);
+      if(state.sceneIndex<scenes.length-1){
+        nextBtn.style.display='inline-block';
+        nextBtn.onclick=()=>{state.sceneIndex++;renderScene(state.sceneIndex)};
+      } else { finishGame(); }
+      Array.from(choicesBox.children).forEach(c=>c.style.pointerEvents='none');
+    }
+
+    function finishGame(){
+      choicesBox.innerHTML='';
+      sceneTitle.textContent='Ergebnis';
+      sceneText.textContent='Deine Entscheidungen sind gefallen.';
+      resultBox.style.display='block';
+      let interpretation='';
+      if(state.scores.help>=6){
+        interpretation='Du hast viel praktische Hilfe geleistet – so wie Helene Weber im Verborgenen half und Netzwerke stärkte.';
+      } else if(state.scores.risk>=7){
+        interpretation='Du hast den offenen Widerstand gewählt – das war historisch lebensgefährlich und führte oft zu Verhaftungen.';
+      } else {
+        interpretation='Du hast einen vorsichtigen Weg gewählt – so handelten viele Demokratinnen, um Familie und Netzwerke zu schützen.';
+      }
+      resultText.innerHTML=interpretation;
+    }
+
+    resetBtn.onclick=()=>{
+      state={sceneIndex:0,history:[],scores:{help:0,risk:0}};
+      log.innerHTML='';
+      resultBox.style.display='none';
+      renderScene(0);
+    }
+
+    renderScene(0);
+  </script>
+</body>
+</html>
